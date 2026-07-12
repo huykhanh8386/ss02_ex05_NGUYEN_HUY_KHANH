@@ -1,0 +1,84 @@
+create database hoteldb
+create schema hotel;
+
+create table room_types (
+room_type_id serial primary key,
+type_name varchar(50) not null unique,
+price_per_night numeric(10,2),
+max_capacity integer );
+
+create table rooms (
+room_id serial primary key,
+room_number varchar(10) not null unique,
+room_type_id integer,
+status varchar(20) );
+
+create table customers (
+customer_id serial primary key,
+full_name varchar(100) not null,
+email varchar(100) not null unique,
+phone varchar(15) not null);
+
+create table bookings (
+booking_id serial primary key,
+customer_id integer,
+room_id integer,
+check_in date not null,
+check_out date not null,
+status varchar(20));
+
+create table payments (
+payment_id serial primary key,
+booking_id integer,
+amount numeric(10,2),
+payment_date date not null,
+method varchar(20)
+);
+
+alter table room_types
+add constraint room_types_price
+check (price_per_night > 0);
+
+alter table room_types
+add constraint room_types_capacity
+check (max_capacity > 0);
+
+alter table rooms
+add constraint rooms_room_type
+foreign key (room_type_id)
+references room_types(room_type_id);
+
+alter table rooms
+add constraint rooms_status
+check (status in ('Available', 'Occupied', 'Maintenance'));
+
+alter table bookings
+add constraint bookings_customer
+foreign key (customer_id)
+references customers(customer_id);
+
+alter table bookings
+add constraint bookings_room
+foreign key (room_id)
+references rooms(room_id);
+
+alter table bookings
+add constraint bookings_status
+check (status in ('Pending', 'Confirmed', 'Cancelled'));
+
+alter table bookings
+add constraint bookings_date
+check (check_out > check_in);
+
+alter table payments
+add constraint payments_booking
+foreign key (booking_id)
+references bookings(booking_id);
+
+alter table payments
+add constraint payments_amount
+check (amount >= 0);
+
+alter table payments
+add constraint payments_method
+check (method in ('Credit Card', 'Cash', 'Bank Transfer'));
